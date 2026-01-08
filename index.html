@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중1 수학: 소인수분해 마스터 인포그래픽</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <!-- 
+    Palette: Energetic & Playful
+    Primary: #4F46E5 (Indigo)
+    Secondary: #10B981 (Emerald)
+    Accent: #F59E0B (Amber)
+    Danger/Highlight: #EF4444 (Rose)
+    Background: #F9FAFB
+    -->
+
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #F9FAFB;
+            scroll-behavior: smooth;
+        }
+        
+        /* Chart Container Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 380px;
+            }
+        }
+
+        /* Factor Tree Diagram Styling (No SVG/Mermaid) */
+        .tree-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 2rem;
+            background: white;
+            border-radius: 1rem;
+        }
+
+        .node {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .branch-container {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            position: relative;
+            width: 100%;
+        }
+
+        /* Using CSS borders to create branch lines */
+        .branch-line-v {
+            position: absolute;
+            top: -1.5rem;
+            left: 50%;
+            width: 2px;
+            height: 1.5rem;
+            background-color: #D1D5DB;
+        }
+
+        .branch-line-h {
+            position: absolute;
+            top: 0;
+            left: 25%;
+            right: 25%;
+            height: 2px;
+            background-color: #D1D5DB;
+        }
+
+        .prime-badge {
+            font-size: 0.7rem;
+            background: #10B981;
+            padding: 2px 6px;
+            border-radius: 9999px;
+            position: absolute;
+            bottom: -1.2rem;
+            white-space: nowrap;
+        }
+    </style>
+
+    <!-- 
+    PLAN NARRATIVE:
+    1. Introduction: Engage middle school students with a "3-Day Master" challenge.
+    2. Section 1 (Lesson 1): Visualize the distribution of prime vs. composite numbers (1-50) using a Doughnut Chart.
+    3. Section 2 (Lesson 2): Visualize the 'Factor Tree' process for number 60 using structured HTML/CSS (Visualizing the 'Atom of Numbers').
+    4. Section 3 (Lesson 3): Use a Grouped Bar Chart to explain the selection process of Exponents for GCD and LCM.
+    5. Final Summary: A CTA button to confirm mastery.
+
+    VISUALIZATION CHOICES:
+    - Prime Distribution -> Goal: Compare -> Doughnut Chart (Chart.js)
+    - Factorization Flow -> Goal: Organize/Process -> HTML/CSS Diagram
+    - Exponent Battle -> Goal: Relationships/Compare -> Grouped Bar Chart (Chart.js)
+    
+    CONFIRMATION: NO SVG OR MERMAID JS USED.
+    -->
+</head>
+<body class="text-slate-900">
+
+    <!-- Hero Section -->
+    <header class="bg-indigo-600 text-white py-16 px-4 text-center">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-6xl font-black mb-6 tracking-tight">수학 1등급 가즈아! <br><span class="text-amber-400">소인수분해 3일 완성</span></h1>
+            <p class="text-lg md:text-xl font-medium opacity-90 max-w-2xl mx-auto">
+                숫자의 속살을 파헤치는 가장 완벽한 방법. 중학교 1학년 수학의 첫 단추, 소인수분해를 데이터로 정복해봅시다.
+            </p>
+        </div>
+    </header>
+
+    <nav class="sticky top-0 bg-white shadow-md z-50">
+        <div class="max-w-screen-xl mx-auto flex justify-center space-x-4 p-4 font-bold text-sm md:text-base">
+            <a href="#section1" class="text-indigo-600 hover:text-indigo-800 transition">1일차: 소수찾기</a>
+            <a href="#section2" class="text-indigo-600 hover:text-indigo-800 transition">2일차: 가지치기</a>
+            <a href="#section3" class="text-indigo-600 hover:text-indigo-800 transition">3일차: 지수배틀</a>
+        </div>
+    </nav>
+
+    <main class="max-w-screen-xl mx-auto px-4 py-12 space-y-24">
+
+        <!-- Lesson 1: Primes -->
+        <section id="section1" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <span class="bg-indigo-100 text-indigo-700 px-4 py-1 rounded-full text-sm font-bold uppercase tracking-widest">Day 01</span>
+                <h2 class="text-3xl md:text-4xl font-black mt-4">소수와 합성수의 비밀</h2>
+                <p class="text-slate-600 mt-4 max-w-2xl mx-auto text-lg">
+                    세상의 모든 숫자는 '소수'라는 재료로 만들어진 '합성수'들입니다. 1부터 50까지의 숫자 중에서 어떤 숫자가 더 많을까요? 에라토스테네스의 체로 걸러낸 결과를 확인해보세요.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
+                    <h3 class="text-2xl font-bold mb-6 text-indigo-600 italic">"소수는 수의 원자다!"</h3>
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-emerald-500 rounded-2xl flex-shrink-0 flex items-center justify-center text-white font-bold">P</div>
+                            <div>
+                                <h4 class="font-bold text-lg">소수 (Prime Number)</h4>
+                                <p class="text-slate-500">1과 자기 자신만 약수로 가지는 '순수한' 수입니다. (예: 2, 3, 5, 7, 11...)</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-indigo-500 rounded-2xl flex-shrink-0 flex items-center justify-center text-white font-bold">C</div>
+                            <div>
+                                <h4 class="font-bold text-lg">합성수 (Composite Number)</h4>
+                                <p class="text-slate-500">소수들이 곱해져서 만들어진 복합적인 수입니다. (예: 4, 6, 8, 9...)</p>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-amber-50 rounded-xl border border-amber-200">
+                            <p class="text-amber-800 font-medium">?? <strong>주의!</strong> 숫자 '1'은 소수도 아니고 합성수도 아닙니다.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="chart-container">
+                        <canvas id="primeChart"></canvas>
+                    </div>
+                    <p class="mt-6 text-sm text-slate-400 italic">차트를 클릭하여 상세 수치를 확인하세요.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lesson 2: Factorization -->
+        <section id="section2" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <span class="bg-emerald-100 text-emerald-700 px-4 py-1 rounded-full text-sm font-bold uppercase tracking-widest">Day 02</span>
+                <h2 class="text-3xl md:text-4xl font-black mt-4">가지치기로 쪼개는 소인수분해</h2>
+                <p class="text-slate-600 mt-4 max-w-2xl mx-auto text-lg">
+                    합성수를 소수들의 곱으로 나타내는 과정을 '소인수분해'라고 합니다. 마치 가계도를 그리듯 숫자를 쪼개면 끝에는 결국 '소수'만 남게 되죠.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="flex flex-col justify-center">
+                    <div class="tree-container shadow-2xl border border-slate-100">
+                        <h4 class="font-black text-slate-400 mb-4 uppercase tracking-tighter">Number Breakdown: 60</h4>
+                        
+                        <!-- Tree Visualization -->
+                        <div class="node bg-slate-800 text-2xl">60</div>
+                        
+                        <div class="branch-container">
+                            <div class="branch-line-v"></div>
+                            <div class="branch-line-h"></div>
+                            
+                            <div class="flex flex-col items-center gap-6">
+                                <div class="node bg-emerald-500">2<span class="prime-badge">소수 확정!</span></div>
+                            </div>
+                            
+                            <div class="flex flex-col items-center gap-6">
+                                <div class="node bg-indigo-400">30</div>
+                                <div class="branch-container" style="gap:2rem;">
+                                    <div class="branch-line-v"></div>
+                                    <div class="branch-line-h" style="left:20%; right:20%;"></div>
+                                    <div class="node bg-emerald-500">2<span class="prime-badge">소수!</span></div>
+                                    <div class="node bg-indigo-300">15</div>
+                                </div>
+                                <div class="branch-container mt-6" style="gap:2rem;">
+                                    <div class="node opacity-0"></div> <!-- Spacer -->
+                                    <div class="flex flex-col items-center">
+                                        <div class="branch-container" style="gap:2rem;">
+                                            <div class="branch-line-v" style="top:-2.5rem; height:2.5rem;"></div>
+                                            <div class="branch-line-h" style="top:-1.5rem; left:20%; right:20%;"></div>
+                                            <div class="node bg-emerald-500">3<span class="prime-badge">소수!</span></div>
+                                            <div class="node bg-emerald-500">5<span class="prime-badge">소수!</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col justify-center space-y-6">
+                    <div class="bg-indigo-600 p-8 rounded-3xl text-white shadow-xl">
+                        <h3 class="text-2xl font-black mb-4">어떻게 하나요?</h3>
+                        <ol class="space-y-4 text-indigo-100">
+                            <li><span class="font-bold text-white mr-2">Step 1.</span> 짝수면 일단 2로 나누기 시작하세요!</li>
+                            <li><span class="font-bold text-white mr-2">Step 2.</span> 나눈 몫이 합성수면 또 나누세요.</li>
+                            <li><span class="font-bold text-white mr-2">Step 3.</span> 마지막에 남은 소수들을 다 곱하세요.</li>
+                        </ol>
+                        <div class="mt-8 pt-8 border-t border-indigo-500/50">
+                            <p class="text-sm uppercase tracking-widest opacity-70">결과물 (거듭제곱)</p>
+                            <p class="text-4xl font-black mt-2">2² × 3 × 5</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lesson 3: GCD/LCM -->
+        <section id="section3" class="scroll-mt-24">
+            <div class="text-center mb-12">
+                <span class="bg-amber-100 text-amber-700 px-4 py-1 rounded-full text-sm font-bold uppercase tracking-widest">Day 03</span>
+                <h2 class="text-3xl md:text-4xl font-black mt-4">지수로 결정하는 공약수와 공배수</h2>
+                <p class="text-slate-600 mt-4 max-w-2xl mx-auto text-lg">
+                    소인수분해의 끝판왕! 두 숫자의 지수를 비교해서 누가 최대공약수이고 최소공배수인지 결정하는 '지수 배틀'을 시작합니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="order-2 md:order-1 flex flex-col items-center">
+                    <div class="chart-container">
+                        <canvas id="gcdLcmChart"></canvas>
+                    </div>
+                </div>
+                <div class="order-1 md:order-2 space-y-6">
+                    <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
+                        <h3 class="text-2xl font-bold mb-6">배틀 룰 (지수 비교법)</h3>
+                        <div class="space-y-4">
+                            <div class="p-5 bg-indigo-50 rounded-2xl border-l-8 border-indigo-500">
+                                <h4 class="font-black text-indigo-700 mb-1">최대공약수 (GCD)</h4>
+                                <p class="text-slate-600">공통된 소인수 중 <strong>지수가 더 작은 쪽</strong>을 선택!</p>
+                                <p class="text-sm mt-2 text-indigo-500 font-bold">"나눠야 하니까 욕심 버리고 작게!"</p>
+                            </div>
+                            <div class="p-5 bg-amber-50 rounded-2xl border-l-8 border-amber-500">
+                                <h4 class="font-black text-amber-700 mb-1">최소공배수 (LCM)</h4>
+                                <p class="text-slate-600">모든 소인수를 다 모으고 <strong>지수가 더 큰 쪽</strong>을 선택!</p>
+                                <p class="text-sm mt-2 text-amber-500 font-bold">"배수니까 넉넉하게 큰 쪽으로!"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer / CTA -->
+        <section class="bg-slate-900 rounded-3xl p-12 text-center text-white">
+            <h2 class="text-3xl md:text-5xl font-black mb-8">소인수분해, 이제 마스터했나요?</h2>
+            <div class="flex flex-wrap justify-center gap-4">
+                <button onclick="alert('축하합니다! 소인수분해 마스터 칭호를 획득하셨습니다. ??')" class="bg-indigo-500 hover:bg-indigo-600 px-10 py-4 rounded-full font-black text-lg transition-all transform hover:scale-105 shadow-lg shadow-indigo-500/30">마스터 인증하기</button>
+                <a href="#section1" class="bg-slate-800 hover:bg-slate-700 px-10 py-4 rounded-full font-black text-lg transition-all border border-slate-700">다시 공부하기</a>
+            </div>
+            <p class="mt-12 text-slate-500 text-sm">ⓒ 2026 중학교 수학 1학년 과정 - 소인수분해 교수-학습 자료</p>
+        </section>
+
+    </main>
+
+    <script>
+        // Common Tooltip Config for Multi-line Labels
+        const tooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    return Array.isArray(label) ? label.join(' ') : label;
+                }
+            }
+        };
+
+        // Chart 1: Prime vs Composite Distribution (1-50)
+        // Primes: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47 (Total 15)
+        // 1: 1 (Total 1)
+        // Composites: 50 - 15 - 1 = 34
+        const ctx1 = document.getElementById('primeChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'doughnut',
+            data: {
+                labels: ['소수 (보석)', '합성수 (레고)', '숫자 1 (깍두기)'],
+                datasets: [{
+                    data: [15, 34, 1],
+                    backgroundColor: ['#10B981', '#4F46E5', '#F59E0B'],
+                    borderWidth: 0,
+                    hoverOffset: 20
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { family: 'Noto Sans KR', size: 14, weight: 'bold' },
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: tooltipConfig,
+                    title: {
+                        display: true,
+                        text: '1~50까지 자연수의 구성 비율',
+                        font: { size: 18, weight: '900' },
+                        padding: 20
+                    }
+                },
+                cutout: '65%'
+            }
+        });
+
+        // Chart 2: Exponent Comparison (GCD vs LCM Logic)
+        // Comparing 12 (2^2 * 3^1) and 18 (2^1 * 3^2)
+        const ctx2 = document.getElementById('gcdLcmChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: [['소인수 2', '(지수 비교)'], ['소인수 3', '(지수 비교)']],
+                datasets: [
+                    {
+                        label: '숫자 12의 지수',
+                        data: [2, 1],
+                        backgroundColor: '#4F46E5',
+                        borderRadius: 12
+                    },
+                    {
+                        label: '숫자 18의 지수',
+                        data: [1, 2],
+                        backgroundColor: '#F59E0B',
+                        borderRadius: 12
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 3,
+                        ticks: { stepSize: 1, font: { weight: 'bold' } },
+                        title: { display: true, text: '지수 (Exponent)', font: { weight: 'bold' } }
+                    },
+                    x: {
+                        ticks: { font: { weight: 'bold' } }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { font: { family: 'Noto Sans KR', weight: 'bold' }, usePointStyle: true }
+                    },
+                    tooltip: tooltipConfig,
+                    title: {
+                        display: true,
+                        text: '두 수의 소인수별 지수 높이 비교',
+                        font: { size: 18, weight: '900' },
+                        padding: 20
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
